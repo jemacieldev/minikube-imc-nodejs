@@ -1,0 +1,15 @@
+# Service: expõe a calculadora fora do cluster na porta 30080 do Minikube
+apiVersion: v1
+kind: Service
+metadata:
+  name: imc-service
+  namespace: appimc
+spec:
+  type: NodePort
+  selector:
+    app: imc-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+      nodePort: 30080

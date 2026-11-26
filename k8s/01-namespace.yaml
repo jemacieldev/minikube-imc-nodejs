@@ -1,0 +1,5 @@
+# Namespace separado para todos os recursos da atividade
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: appimc

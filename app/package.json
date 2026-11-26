@@ -1,0 +1,9 @@
+{
+  "name": "calculadora-imc",
+  "version": "1.0.0",
+  "description": "Calculadora de IMC em Node.js para o Minikube (Desenvolvimento de Sistemas em Nuvem - Belas Artes)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "author": "Jéssica Maciel da Silva",
+  "license": "MIT"
+}

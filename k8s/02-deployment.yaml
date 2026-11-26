@@ -1,0 +1,43 @@
+# Deployment: mantém 2 réplicas (pods) da calculadora de IMC em Node.js
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imc-app
+  namespace: appimc
+  labels:
+    app: imc-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: imc-app
+  template:
+    metadata:
+      labels:
+        app: imc-app
+    spec:
+      containers:
+        - name: imc-app
+          image: imc-app:1.0
+          imagePullPolicy: Never        # imagem construída dentro do Minikube
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
