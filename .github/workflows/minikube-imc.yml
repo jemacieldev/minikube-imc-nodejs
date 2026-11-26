@@ -1,0 +1,61 @@
+# Implanta a Calculadora de IMC (Node.js) no Minikube, no namespace appimc,
+# executa os comandos pedidos na atividade e tira um print da aplicação no navegador.
+name: Calculadora IMC no Minikube
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  minikube:
+    name: Implantar no Minikube (namespace appimc)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar e iniciar o Minikube
+        run: |
+          curl -sLo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+          sudo install minikube /usr/local/bin/minikube && rm minikube
+          minikube version
+          minikube start --driver=docker
+          kubectl get nodes -o wide
+
+      - name: Construir a imagem Docker da aplicação dentro do Minikube
+        run: |
+          minikube image build -t imc-app:1.0 app
+          minikube image ls | grep imc-app
+
+      - name: Criar o namespace e implantar (Deployment + Service)
+        run: |
+          kubectl apply -f k8s/01-namespace.yaml
+          kubectl apply -f k8s/02-deployment.yaml
+          kubectl apply -f k8s/03-service.yaml
+          kubectl rollout status deployment/imc-app --namespace appimc --timeout=180s
+
+      - name: Acessar a aplicação pelo Service
+        run: |
+          URL=$(minikube service imc-service --namespace appimc --url)
+          echo "URL da aplicação: $URL"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          curl -s "$URL/health"; echo
+          curl -s "$URL" | grep -o "<title>.*</title>"
+
+      - name: Saída dos comandos pedidos na atividade
+        run: bash scripts/comandos.sh | tee saida-comandos.txt
+
+      - name: Print da calculadora no navegador
+        run: |
+          npm install --no-save --silent playwright@1
+          npx playwright install --with-deps chromium > /dev/null
+          node scripts/print-imc.js "$URL"
+
+      - name: Guardar a saída dos comandos e o print
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-minikube-imc
+          path: |
+            saida-comandos.txt
+            print-calculadora-imc.png
